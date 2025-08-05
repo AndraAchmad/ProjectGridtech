@@ -45,10 +45,11 @@
                 <tr class="border-b">
                     <td class="py-3 px-4">{{ $project->name }}</td>
                     <td class="py-3 px-4">
-                <a href="{{ route('projects.show', $project->id) }}" class="text-blue-600 hover:underline font-semibold">
-                    {{ $project->name }}
-                </a>
-            </td>
+                <td class="py-3 px-4">
+    <a href="{{ route('projects.show', $project->id) }}" class="text-blue-600 hover:underline font-semibold">
+        {{ $project->name }}
+    </a>
+</td>
                     <td class="py-3 px-4">
                         <span class="px-2 py-1 text-xs font-semibold rounded-full
                             @if($project->status == 'done') bg-green-200 text-green-800

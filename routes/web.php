@@ -2,35 +2,18 @@
 
 use Illuminate\Support\Facades\Route;
 
-// Import semua controller yang dibutuhkan dengan alias untuk menghindari konflik
+// Import semua controller yang dibutuhkan
 use App\Http\Controllers\PublicController;
 use App\Http\Controllers\TrackingController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\WorkflowController as AdminWorkflowController;
-// routes/web.php
-// Di dalam grup admin
-use App\Http\Controllers\Admin\DocumentController;
-// andraachmad/pet-care-clinic.fe/pet-care-clinic.FE-24823bafeabba62c236bc778e3759f21845d08c5/routes/web.php
+use App\Http\Controllers\Admin\DocumentController as AdminDocumentController;
 
-// ✅ Admin Area (with auth + admin middleware)
-Route::middleware(['auth', 'admin'])->prefix('admin')->group(function () {
-
-    // TAMBAHKAN BARIS INI UNTUK REDIRECT
-    Route::get('/', fn() => redirect()->route('admin.dashboard'));
-
-    Route::get('/dashboard', fn() => view('admin.dashboard'))->name('admin.dashboard');
-    Route::get('/analytics', fn() => view('admin.analytics'))->name('admin.analytics');
-    Route::get('/profile', fn() => view('admin.profile'))->name('admin.profile');
-});
-Route::post('projects/{project}/documents', [DocumentController::class, 'store'])->name('documents.store');
-Route::delete('documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
 /*
 |--------------------------------------------------------------------------
 | Rute Halaman Publik (Untuk Semua Pengunjung)
-|
-| Rute ini tidak memerlukan login sama sekali.
 |--------------------------------------------------------------------------
 */
 Route::get('/', [PublicController::class, 'home'])->name('home');
@@ -41,9 +24,6 @@ Route::get('/services', [PublicController::class, 'services'])->name('services')
 /*
 |--------------------------------------------------------------------------
 | Rute Untuk User yang Sudah Login
-|
-| Semua rute di dalam grup ini dijaga oleh middleware 'auth'.
-| Pengguna harus login untuk mengaksesnya.
 |--------------------------------------------------------------------------
 */
 Route::middleware('auth')->group(function () {
@@ -66,31 +46,33 @@ Route::middleware('auth')->group(function () {
 /*
 |--------------------------------------------------------------------------
 | Rute Panel Admin
-|
-| Semua rute di sini dijaga oleh middleware 'auth' dan 'admin'.
-| Hanya admin yang bisa mengaksesnya. Prefix 'admin' dan nama 'admin.'
-| ditambahkan secara otomatis.
 |--------------------------------------------------------------------------
 */
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    // Dashboard Admin -> admin/dashboard
+    // Arahkan /admin ke /admin/dashboard
+    Route::get('/', function() {
+        return redirect()->route('admin.dashboard');
+    });
+
+    // Dashboard Admin
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 
-    // CRUD Proyek -> admin/projects, admin/projects/create, dll.
+    // CRUD Proyek
     Route::resource('projects', AdminProjectController::class);
 
     // Rute untuk mengelola alur kerja (workflow)
     Route::post('projects/{project}/workflows', [AdminWorkflowController::class, 'store'])->name('workflows.store');
     Route::delete('workflows/{workflow}', [AdminWorkflowController::class, 'destroy'])->name('workflows.destroy');
+
+    // Rute untuk mengelola dokumen
+    Route::post('projects/{project}/documents', [AdminDocumentController::class, 'store'])->name('documents.store');
+    Route::delete('documents/{document}', [AdminDocumentController::class, 'destroy'])->name('documents.destroy');
 });
 
 
 /*
 |--------------------------------------------------------------------------
 | Rute Autentikasi Bawaan
-|
-| File ini menangani semua logika login, register, logout, dll.
-| Biarkan ini di bagian paling bawah.
 |--------------------------------------------------------------------------
 */
 require __DIR__.'/auth.php';
